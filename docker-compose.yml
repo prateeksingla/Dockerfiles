@@ -1,0 +1,26 @@
+services:
+  webtop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: webtop-dev
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Kolkata
+      # Password for the VNC web UI (not SSH — SSH uses the abc user password set in Dockerfile)
+      - PASSWORD=changeme
+    volumes:
+      # Persist desktop config and home files across restarts
+      - ./config:/config
+      # Mount Mac's Docker socket so devcontainer CLI uses OrbStack's engine directly
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Optional: mount a local projects folder into the container
+      # - ~/projects:/home/abc/projects
+    ports:
+      - 3000:3000   # Webtop browser UI (KDE desktop)
+      - 2222:22     # SSH for IDE remote connection
+    restart: unless-stopped
+    # Required for Docker-in-Docker via socket mount
+    security_opt:
+      - seccomp:unconfined
